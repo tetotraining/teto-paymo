@@ -9,6 +9,8 @@
   const PAYEE_KEY = 'paymo_payees_v1';
   let syncing = false;
   let poller = null;
+  let settingsWriteQueue = Promise.resolve();
+  let settingsWriteVersion = 0;
 
   const token = () => localStorage.getItem(TOKEN_KEY) || '';
   const authHeaders = () => ({
@@ -109,9 +111,13 @@
     return bulkDelete(ids);
   };
 
-  window.paymoSyncSettings = async (value) => {
-    if (!token()) return;
-    return settingsApi('POST', value || {});
+  window.paymoSyncSettings = (value) => {
+    if (!token()) return Promise.resolve();
+    const snapshot = JSON.parse(JSON.stringify(value || {}));
+    settingsWriteVersion += 1;
+    const write = settingsWriteQueue.then(() => settingsApi('POST', snapshot));
+    settingsWriteQueue = write.catch(() => {});
+    return write;
   };
 
   function applyPayees(payees) {
@@ -133,7 +139,11 @@
   }
 
   async function syncSettings(firstHydration) {
+    const versionAtStart = settingsWriteVersion;
+    await settingsWriteQueue;
+    if (versionAtStart !== settingsWriteVersion) return;
     const data = await settingsApi('GET');
+    if (versionAtStart !== settingsWriteVersion) return;
     if (Array.isArray(data?.payees)) {
       applyPayees(data.payees);
       return;
