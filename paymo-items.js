@@ -64,7 +64,8 @@
 
   function closeEdit(){editIndex=null;const panel=document.getElementById('itemEditPanel');if(panel)panel.hidden=true}
   function todayPrefix(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
-  function dateDay(value){const d=Number(String(value||'').slice(-2));return Number.isInteger(d)&&d>=1&&d<=31?d:null}\n  function updateDayDisplay(select){if(!select)return;const display=select.parentElement?.querySelector('.item-day-value');if(!display)return;const option=select.options[select.selectedIndex];display.textContent=select.value?option?.textContent||`${select.value}日`:'選択';display.classList.toggle('is-placeholder',!select.value)}
+  function dateDay(value){const d=Number(String(value||'').slice(-2));return Number.isInteger(d)&&d>=1&&d<=31?d:null}
+  function updateDayDisplay(select){if(!select)return;const display=select.parentElement?.querySelector('.item-day-value');if(!display)return;const option=select.options[select.selectedIndex];display.textContent=select.value?option?.textContent||`${select.value}日`:'選択';display.classList.toggle('is-placeholder',!select.value)}
 
   function openEdit(index){
     const items=loadItems(),item=items[index];if(!item)return;
