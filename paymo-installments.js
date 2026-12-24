@@ -42,7 +42,15 @@
 
   function setDefaultBillingDate() {
     const usageDate = $('usageDate')?.value || today();
-    const nextBillingDate = addMonthsClamped(usageDate, 1);
+    const baseDate = addMonthsClamped(usageDate, 1);
+    const payee = (typeof PAYEES !== 'undefined' ? PAYEES : []).find(item => item.name === selectedPayee);
+    const preferredDay = Number(payee?.payDay);
+    let nextBillingDate = baseDate;
+    if (Number.isInteger(preferredDay) && preferredDay >= 1 && preferredDay <= 31) {
+      const parts = baseDate.split('-').map(Number);
+      const lastDay = new Date(parts[0], parts[1], 0).getDate();
+      nextBillingDate = `${parts[0]}-${String(parts[1]).padStart(2,'0')}-${String(Math.min(preferredDay,lastDay)).padStart(2,'0')}`;
+    }
     const dateInput = $('date');
     if (!dateInput) return;
     dateInput.value = nextBillingDate;
@@ -333,6 +341,14 @@
       resetUi();
       setDefaultBillingDate();
     }));
+    document.addEventListener('click', event => {
+      const payeeButton = event.target.closest('.payee[data-payee]');
+      if (!payeeButton) return;
+      requestAnimationFrame(() => {
+        const billingDateInput = $('date');
+        if (!billingDateInput || !lastAutoBillingDate || billingDateInput.value === lastAutoBillingDate) setDefaultBillingDate();
+      });
+    });
     const usageDateInput = $('usageDate');
     usageDateInput?.addEventListener('change', () => {
       const billingDateInput = $('date');
