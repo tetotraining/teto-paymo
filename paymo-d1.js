@@ -116,7 +116,7 @@
 
   function applyPayees(payees) {
     if (!Array.isArray(payees)) return;
-    const clean = payees.filter((item) => item && typeof item.name === 'string' && typeof item.color === 'string');
+    const clean = payees.filter((item) => item && typeof item.name === 'string' && typeof item.color === 'string').map(item => ({...item, payDay: Number.isInteger(Number(item.payDay)) && Number(item.payDay) >= 1 && Number(item.payDay) <= 31 ? Number(item.payDay) : null}));
     const before = localStorage.getItem(PAYEE_KEY) || '';
     const next = JSON.stringify(clean);
     if (before === next) return;
