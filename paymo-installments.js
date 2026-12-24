@@ -1,6 +1,7 @@
 (() => {
   let splitCount = 1;
   let duplicateResolve = null;
+  let lastAutoBillingDate = '';
 
   const numberFromInput = (value) => Number(String(value || '').replace(/[^0-9]/g, ''));
   const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || '');
@@ -37,6 +38,16 @@
     const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
     const d = Math.min(day, lastDay);
     return `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+
+  function setDefaultBillingDate() {
+    const usageDate = $('usageDate')?.value || today();
+    const nextBillingDate = addMonthsClamped(usageDate, 1);
+    const dateInput = $('date');
+    if (!dateInput) return;
+    dateInput.value = nextBillingDate;
+    lastAutoBillingDate = nextBillingDate;
+    if (splitCount > 1) renderDetails();
   }
 
   function equalParts(total, count) {
@@ -318,7 +329,16 @@
       formatAmountInput($('amount'));
       refreshAutoAmounts();
     });
-    $('addBtn')?.addEventListener('click', () => requestAnimationFrame(resetUi));
+    $('addBtn')?.addEventListener('click', () => requestAnimationFrame(() => {
+      resetUi();
+      setDefaultBillingDate();
+    }));
+    const usageDateInput = $('usageDate');
+    usageDateInput?.addEventListener('change', () => {
+      const billingDateInput = $('date');
+      if (!billingDateInput) return;
+      if (!billingDateInput.value || billingDateInput.value === lastAutoBillingDate) setDefaultBillingDate();
+    });
     bindSave();
   }
 
