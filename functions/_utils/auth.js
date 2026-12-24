@@ -84,7 +84,12 @@ export function normalizePayees(value) {
     const color = String(item?.color || '').trim();
     if (!name || !/^#[0-9a-fA-F]{6}$/.test(color)) continue;
     if (result.some((saved) => saved.name === name)) continue;
-    result.push({ name, color });
+    const payDay = Number(item?.payDay);
+    result.push({
+      name,
+      color,
+      payDay: Number.isInteger(payDay) && payDay >= 1 && payDay <= 31 ? payDay : null
+    });
   }
   return result;
 }
