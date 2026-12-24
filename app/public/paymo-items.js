@@ -70,7 +70,7 @@
     const items=loadItems(),item=items[index];if(!item)return;
     editIndex=index;editSelectedColor=item.color||COLORS[0];
     const panel=document.getElementById('itemEditPanel'),input=document.getElementById('itemEditNameInput'),dayInput=document.getElementById('itemEditPayDayInput');if(!panel||!input||!dayInput)return;
-    panel.hidden=false;input.value=item.name;dayInput.value=item.payDay?todayPrefix()+'-'+String(item.payDay).padStart(2,'0'):'';renderEditColorPicker();input.focus();input.select();panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    panel.hidden=false;input.value=item.name;dayInput.value=item.payDay?'2000-01-'+String(item.payDay).padStart(2,'0'):'';renderEditColorPicker();input.focus();input.select();panel.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
 
   function renderList(){
