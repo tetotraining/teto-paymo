@@ -13,7 +13,7 @@
     }catch{}
     return[];
   }
-  function saveItems(items){localStorage.setItem(STORAGE_KEY,JSON.stringify(items))}
+  function saveItems(items){localStorage.setItem(STORAGE_KEY,JSON.stringify(items));try{if(typeof window.paymoSyncSettings==='function')window.paymoSyncSettings({payees:items}).catch(()=>{})}catch{}}
   function usedColors(excludeIndex=null){return new Set(loadItems().filter((_,i)=>i!==excludeIndex).map(x=>norm(x.color)))}
   function firstAvailable(excludeIndex=null){const used=usedColors(excludeIndex);return COLORS.find(c=>!used.has(norm(c)))||''}
 
